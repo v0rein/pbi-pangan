@@ -1,6 +1,6 @@
-# Builds MCP request files for Task 1 (Power Query tables). Run: python checks/build_req.py <step>
+# Builds MCP request files for Task 1 (Power Query tables). Run: python scripts/build/01_tables.py <step>
 import json, sys
-DF = chr(92).join(["D:", "Portofolio", "pbi-pangan", "data", ""])  # D:\Portofolio\pbi-pangan\data\ (trailing backslash required)
+DF = __import__("os").environ.get("PBI_DATA_FOLDER", __import__("pathlib").Path(__file__).resolve().parents[2].joinpath("data").as_posix().replace("/", chr(92)) + chr(92))
 
 def col(n, t): return {"Name": n, "DataType": t, "SourceColumn": n}
 

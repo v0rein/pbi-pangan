@@ -32,6 +32,12 @@ def to_num(s):
 def main():
     checks = json.loads((ROOT / "scripts/dax_checks.json").read_text(encoding="utf-8"))
     dax = load_dax(ROOT / "checks/dax_results.csv")
+    if not checks:
+        print("FAIL: no checks defined")
+        return 1
+    if not dax:
+        print("FAIL: checks/dax_results.csv is empty; run the --capture step first")
+        return 1
     con = duckdb.connect()
     fails = 0
     for c in checks:
@@ -40,6 +46,12 @@ def main():
         if got is None or got == "ERROR":
             print(f"FAIL {name}: no DAX result ({got})")
             fails += 1
+            continue
+        if kind == "str":
+            want = con.execute(c["sql"].replace("'data/", f"'{(ROOT / 'data').as_posix()}/")).fetchall()[0][0]
+            ok = got == str(want)
+            print(f"{'OK  ' if ok else 'FAIL'} {name}: dax={got!r} duckdb={want!r}")
+            fails += not ok
             continue
         if kind == "blank":
             ok = got == ""

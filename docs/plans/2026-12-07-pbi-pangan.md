@@ -95,7 +95,7 @@
 
 ### Task 3: check.py — DAX vs DuckDB
 
-**Status:** not started
+**Status:** done
 
 **Files:** Create `scripts/check.py`, `scripts/dax_checks.json`, `checks/dax_results.csv`
 
@@ -106,30 +106,30 @@
 
 **Done means:** check.py output, exit status.
 
-- [ ] Step 1: Checks: 5 table counts; `avg_nat_t1_com16_2025` (Harga Rata-rata, com_16, tier 1, region 0, 2025); `mom_nat_t1_com16_2025_04`; `disparitas_t1_com16_2025_04`; `terbalik_prov` (expect ≈0.0685); `yoy_2018_blank` (kind blank).
-- [ ] Step 2: Make one check deliberately wrong (edit sql) → check.py exits 1 with FAIL line; revert.
-- [ ] Step 3: Capture + run → exit 0. Commit `test: prove dax measures against duckdb`.
+- [x] Step 1: Checks: 5 table counts; `avg_nat_t1_com16_2025` (Harga Rata-rata, com_16, tier 1, region 0, 2025); `mom_nat_t1_com16_2025_04`; `disparitas_t1_com16_2025_04`; `terbalik_prov` (expect ≈0.0685); `yoy_2018_blank` (kind blank).
+- [x] Step 2: Make one check deliberately wrong (edit sql) → check.py exits 1 with FAIL line; revert.
+- [x] Step 3: Capture + run → exit 0. Commit `test: prove dax measures against duckdb`.
 
 ### Task 4: User builds report pages (manual, guided)
 
-**Status:** not started
+**Status:** done
 
 **Files:** user: `pbi-pangan.Report/**`, `docs/img/{1-ringkasan,2-provinsi,3-musiman,4-margin,model}.png`, `docs/pbi-pangan.pdf`
 
-- [ ] Step 1: Agent writes `docs/walkthrough.md` part "Membangun halaman" (click-by-click per page incl. page filters from spec "Scope rules").
-- [ ] Step 2: User builds 4 pages, footer attribution, saves.
-- [ ] Step 3: Agent reads PBIR JSON: 4 pages exist, page filters match Scope rules (Tier/Level), and greps visual JSON for embedded data values (none expected beyond filter literals). Screenshots + PDF export by user.
-- [ ] Step 4: Commit `feat: report pages`.
+- [x] Step 1: Agent writes `docs/walkthrough.md` part "Membangun halaman" (click-by-click per page incl. page filters from spec "Scope rules").
+- [x] Step 2: User builds 4 pages, footer attribution, saves.
+- [x] Step 3: Agent reads PBIR JSON: 4 pages exist, page filters match Scope rules (Tier/Level), and greps visual JSON for embedded data values (none expected beyond filter literals). Screenshots + PDF export by user.
+- [x] Step 4: Commit `feat: report pages`.
 
 ### Task 5: Walkthrough + README + publish
 
-**Status:** not started
+**Status:** in progress
 
 **Files:** `docs/walkthrough.md` (complete), `README.md`
 
-- [ ] Step 1: Walkthrough per step (Power Query, model, each measure, each page): what, why, Desktop clicks to reproduce by hand, 2–3 interview Q&A each. Written by the orchestrator (holds the context).
-- [ ] Step 2: README: what/why, screenshots, model diagram, run steps (download Parquet from https://github.com/v0rein/harga-pangan/releases/tag/data into `data/`, set `DataFolder` with trailing `\`), PDF link, attribution.
-- [ ] Step 3: Final: `python scripts/check.py` exit 0; `git ls-files` sensitive grep empty.
+- [x] Step 1: Walkthrough per step (Power Query, model, each measure, each page): what, why, Desktop clicks to reproduce by hand, 2–3 interview Q&A each. Written by the orchestrator (holds the context).
+- [x] Step 2: README: what/why, screenshots, model diagram, run steps (download Parquet from https://github.com/v0rein/harga-pangan/releases/tag/data into `data/`, set `DataFolder` with trailing `\`), PDF link, attribution.
+- [x] Step 3: Final: `python scripts/check.py` exit 0; `git ls-files` sensitive grep empty.
 - [ ] Step 4: Ask user before creating the public GitHub repo and pushing.
 
 ## Review

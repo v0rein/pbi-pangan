@@ -1,4 +1,7 @@
-# Builds MCP request files for Task 2 (calendar, relationships, measures). Run: python checks/build_task2.py <step>
+# Initial build of calendar, relationships and measures (2026-12-07).
+# Source of truth is now pbi-pangan.SemanticModel/definition/tables/_Measures.tmdl;
+# MoM/YoY and province rankings were later fixed there (last complete month, skip blank provinces).
+# Builds MCP request files for Task 2 (calendar, relationships, measures). Run: python scripts/build/02_model.py <step>
 import json, sys
 
 KALENDER = '''SELECTCOLUMNS(

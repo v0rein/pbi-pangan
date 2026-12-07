@@ -13,22 +13,25 @@ table _Measures
 		displayFolder: 1 Ringkasan
 		lineageTag: 37002662-74bf-4d84-971e-7a32f698d783
 
-	/// Monthly average vs the previous month. BLANK when either month has no data.
+	/// Rata-rata bulan lengkap terakhir vs bulan sebelumnya. Bulan berjalan yang belum penuh dilewati. BLANK bila salah satu bulan tidak ada datanya.
 	measure 'Perubahan MoM %' =
-			VAR TglAkhir = MAX(Kalender[Tanggal])
-			VAR Mth = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(TglAkhir, -1) + 1)
-			VAR Prev = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(MAX(Kalender[Tanggal]), -2) + 1)
+			VAR TglData = CALCULATE(MAX(Harga[Tanggal]), ALLSELECTED(Kalender))
+			VAR BulanData = EOMONTH(TglData, -1) + 1
+			VAR BulanIni = IF(TglData = EOMONTH(TglData, 0), BulanData, EDATE(BulanData, -1))
+			VAR Mth = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = BulanIni)
+			VAR Prev = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EDATE(BulanIni, -1))
 			RETURN IF(ISBLANK(Mth) || ISBLANK(Prev), BLANK(), DIVIDE(Mth - Prev, Prev))
 		formatString: 0.0%
 		displayFolder: 1 Ringkasan
 		lineageTag: d4b394b3-42ef-4701-af0a-399901377306
 
-	/// Monthly average vs the same month last year. BLANK in 2018, the first year.
+	/// Rata-rata bulan lengkap terakhir vs bulan sama tahun lalu. BLANK di 2018, tahun pertama.
 	measure 'Perubahan YoY %' =
-			VAR TglAkhir = MAX(Kalender[Tanggal])
-			VAR Mth = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(TglAkhir, -1) + 1)
-			VAR PrevYear = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender),
-			    Kalender[Bulan] = EDATE(EOMONTH(MAX(Kalender[Tanggal]), -1) + 1, -12))
+			VAR TglData = CALCULATE(MAX(Harga[Tanggal]), ALLSELECTED(Kalender))
+			VAR BulanData = EOMONTH(TglData, -1) + 1
+			VAR BulanIni = IF(TglData = EOMONTH(TglData, 0), BulanData, EDATE(BulanData, -1))
+			VAR Mth = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = BulanIni)
+			VAR PrevYear = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EDATE(BulanIni, -12))
 			RETURN IF(ISBLANK(Mth) || ISBLANK(PrevYear), BLANK(), DIVIDE(Mth - PrevYear, PrevYear))
 		formatString: 0.0%
 		displayFolder: 1 Ringkasan
@@ -36,7 +39,9 @@ table _Measures
 
 	/// Most expensive minus cheapest province average. BLANK unless one commodity and one tier are selected.
 	measure 'Disparitas Provinsi' =
-			VAR Provs = CALCULATETABLE(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), Wilayah[Level] = "Provinsi")
+			VAR Provs = CALCULATETABLE(
+			    FILTER(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), NOT ISBLANK([@avg])),
+			    Wilayah[Level] = "Provinsi")
 			RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]), MAXX(Provs, [@avg]) - MINX(Provs, [@avg]))
 		formatString: #,0
 		displayFolder: 2 Antar Provinsi
@@ -44,7 +49,9 @@ table _Measures
 
 	/// Ties go to the first province alphabetically.
 	measure 'Provinsi Termahal' =
-			VAR Provs = CALCULATETABLE(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), Wilayah[Level] = "Provinsi")
+			VAR Provs = CALCULATETABLE(
+			    FILTER(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), NOT ISBLANK([@avg])),
+			    Wilayah[Level] = "Provinsi")
 			VAR Ranked = TOPN(1, Provs, [@avg], DESC, Wilayah[Nama], ASC)
 			RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]), MAXX(Ranked, Wilayah[Nama]))
 		displayFolder: 2 Antar Provinsi
@@ -52,7 +59,9 @@ table _Measures
 
 	/// Ties go to the first province alphabetically.
 	measure 'Provinsi Termurah' =
-			VAR Provs = CALCULATETABLE(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), Wilayah[Level] = "Provinsi")
+			VAR Provs = CALCULATETABLE(
+			    FILTER(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), NOT ISBLANK([@avg])),
+			    Wilayah[Level] = "Provinsi")
 			VAR Ranked = TOPN(1, Provs, [@avg], ASC, Wilayah[Nama], ASC)
 			RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]), MAXX(Ranked, Wilayah[Nama]))
 		displayFolder: 2 Antar Provinsi

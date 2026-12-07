@@ -1,8 +1,8 @@
 # Walkthrough: pbi-pangan
 
-Panduan ini menjelaskan setiap langkah proyek: apa yang dibuat, kenapa, dan cara mengulanginya sendiri di Power BI Desktop. Bagian pertama, **Membangun halaman**, wajib kamu kerjakan sekarang. Penjelasan model (Power Query, relasi, DAX) dan pertanyaan wawancara menyusul di bagian akhir.
+Panduan ini menjelaskan setiap langkah proyek: apa yang dibuat, kenapa, dan cara mengulanginya sendiri di Power BI Desktop. Bagian 1 memandu membangun keempat halaman visual. Bagian 2 menjelaskan model: Power Query, relasi, tiap measure DAX, dan pertanyaan wawancara.
 
-> Aturan penting selama mengerjakan: **jangan tekan Ctrl+S** di Desktop sebelum saya minta. Fitur "Detect and reload external PBIP changes" membuat Desktop menimpa model dengan isi disk. Visual yang kamu buat aman di memori; nanti saya beri tahu kapan menyimpan.
+> **Catatan alur kerja.** Model (tabel, measure) dibangun lewat Power BI Modeling MCP yang menulis TMDL ke disk; halaman dibangun dengan tangan di Desktop. Satu jebakan: dengan fitur "Detect and reload external PBIP changes" aktif, menekan Ctrl+S setelah model diubah lewat MCP akan menimpa model dengan isi disk. Jadi saat mengedit model dari luar, muat ulang dari disk, jangan Ctrl+S.
 
 ---
 
@@ -124,10 +124,19 @@ Kenapa filter visual, bukan halaman: grafik garis memakai angka nasional, sedang
 ### Selesai membangun
 
 1. Cek tiap halaman: angka muncul, tidak ada visual kosong atau error.
-2. Kabari saya. Saya akan memberi tahu kapan menekan **Ctrl+S**: kali ini aman, karena yang berubah hanya report, dan model di disk sudah sama dengan model live.
-3. Setelah tersimpan, ambil screenshot tiap halaman (Win+Shift+S) ke `docs/img/`:
-   `1-ringkasan.png`, `2-provinsi.png`, `3-musiman.png`, `4-margin.png`, plus `model.png` dari Model view.
+2. Simpan dengan **Ctrl+S**. Ini aman selama yang berubah hanya halaman, dan model di disk sudah sama dengan model yang hidup.
+3. Ambil screenshot tiap halaman (Win+Shift+S) ke `docs/img/`:
+   `1-ringkasan.png`, `2-provinsi.png`, `3-musiman.png`, `4-margin.png`, plus `model.png` dari Model view. Jauhkan kursor dari tabel saat mengambil `model.png`, supaya tooltip tidak ikut terpotret.
 4. Ekspor PDF: File → **Export** → **Export to PDF** → simpan sebagai `docs/pbi-pangan.pdf`.
+
+> **Wawancara: kenapa filter halaman, bukan slicer saja?**
+> Slicer bisa diubah pembaca, filter halaman tidak. Aturan yang menentukan benarnya angka, misalnya "jangan campur tingkat pasar" dan "jangan campur nasional dengan provinsi", harus dikunci, bukan diserahkan ke pembaca.
+
+> **Wawancara: kenapa slicer komoditas dipaksa single select?**
+> Karena measure disparitas dan perubahan hanya bermakna untuk satu komoditas. Kalau pembaca memilih beras dan daging sapi sekaligus, rata-ratanya tidak berarti apa pun. Measure-nya memang dirancang mengosongkan diri dalam kondisi itu, dan single select mencegah pembaca menemui kartu kosong tanpa sebab yang jelas.
+
+> **Wawancara: kenapa kota tidak dimasukkan padahal datanya ada?**
+> Harga produsen hanya terbit di daerah penghasil, jadi di level kota perbandingan eceran dan produsen sering menyesatkan. Datanya tetap ada di Parquet sumber; yang dibatasi hanya cakupan laporan ini.
 
 ---
 
@@ -231,37 +240,64 @@ Harga Rata-rata = AVERAGE(Harga[Harga])
 Margin Rata-rata = AVERAGE(Margin[Selisih])
 ```
 
-**Perubahan bulanan.** Yang perlu dijaga: membandingkan bulan setengah jalan dengan bulan penuh akan menyesatkan. Jadi measure selalu memakai rata-rata bulanan dari bulan terakhir dalam konteks:
+**Harga terakhir.** Nilai pada tanggal terakhir yang ada datanya dalam konteks filter, bukan sekadar baris paling baru:
+
+```dax
+Harga Terakhir =
+VAR TglAkhir = CALCULATE(MAX(Harga[Tanggal]), ALLSELECTED(Kalender))
+RETURN CALCULATE(AVERAGE(Harga[Harga]), Kalender[Tanggal] = TglAkhir)
+```
+
+`ALLSELECTED(Kalender)` mencari tanggal terakhir dalam rentang yang dipilih pembaca, lalu `AVERAGE` merata-ratakan harga di tanggal itu. Kalau pembaca menyaring sampai Juni 2025, kartu menampilkan harga akhir Juni, bukan harga hari ini.
+
+**Perubahan bulanan.** Dua hal yang perlu dijaga: bulan berjalan sering belum penuh, dan membandingkan bulan 4 hari dengan bulan 30 hari menyesatkan. Jadi measure mengunci ke **bulan lengkap terakhir**:
 
 ```dax
 Perubahan MoM % =
-VAR TglAkhir = MAX(Kalender[Tanggal])
-VAR Mth  = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(TglAkhir, -1) + 1)
-VAR Prev = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(MAX(Kalender[Tanggal]), -2) + 1)
+VAR TglData = CALCULATE(MAX(Harga[Tanggal]), ALLSELECTED(Kalender))
+VAR BulanData = EOMONTH(TglData, -1) + 1
+VAR BulanIni = IF(TglData = EOMONTH(TglData, 0), BulanData, EDATE(BulanData, -1))
+VAR Mth  = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = BulanIni)
+VAR Prev = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EDATE(BulanIni, -1))
 RETURN IF(ISBLANK(Mth) || ISBLANK(Prev), BLANK(), DIVIDE(Mth - Prev, Prev))
 ```
 
-Tiga hal yang disengaja:
-- `EOMONTH(tgl, -1) + 1` menghasilkan tanggal 1 bulan tersebut, tanpa merakit tanggal dari tahun dan bulan.
-- `ALL(Kalender)` melepas filter tanggal, supaya bulan sebelumnya tetap terbaca meski slicer menyaring bulan ini.
-- `IF(ISBLANK(...))` mengembalikan kosong bila salah satu bulan tidak punya data. Tanpa ini, bulan yang hilang akan tampak sebagai turun 100%. Karena itu YoY 2018 kosong: tidak ada 2017 untuk dibandingkan.
+Empat hal yang disengaja:
+- `TglData` dari `MAX(Harga[Tanggal])`, bukan `MAX(Kalender[Tanggal])`. Kalender berisi tanggal sampai akhir 2026, tapi datanya berhenti 4 Desember. Memakai kalender akan selalu menunjuk Desember yang kosong.
+- `IF(TglData = EOMONTH(TglData, 0), ...)` memeriksa apakah tanggal data itu hari terakhir bulannya. Kalau bukan, bulan itu belum penuh, jadi mundur satu bulan. Inilah yang membuat kartu membandingkan November vs Oktober, bukan Desember 4 hari vs November.
+- `ALL(Kalender)` melepas filter tanggal, supaya bulan pembanding tetap terbaca meski slicer menyaring bulan tertentu.
+- `IF(ISBLANK(...))` mengembalikan kosong bila salah satu bulan tak berdata. Tanpa ini, bulan yang hilang tampak seperti turun 100%. Karena itu YoY 2018 kosong: tidak ada 2017 untuk dibandingkan.
 
-Catatan kecil: nama variabel `TglAkhir` dipakai karena `LastDate` ditolak DAX, bentrok dengan fungsi bawaan `LASTDATE`.
+`Perubahan YoY %` identik, hanya pembandingnya `EDATE(BulanIni, -12)`.
 
-**Disparitas antar provinsi**, dengan penjaga:
+Catatan kecil: nama variabel memakai `TglData`/`TglAkhir`, bukan `LastDate`, karena `LastDate` ditolak DAX, bentrok dengan fungsi bawaan `LASTDATE`.
+
+**Disparitas antar provinsi**, dengan dua penjaga:
 
 ```dax
 Disparitas Provinsi =
 VAR Provs = CALCULATETABLE(
-    ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))),
+    FILTER(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), NOT ISBLANK([@avg])),
     Wilayah[Level] = "Provinsi")
 RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]),
     MAXX(Provs, [@avg]) - MINX(Provs, [@avg]))
 ```
 
-`HASONEVALUE` adalah intinya. Selisih termahal-termurah hanya bermakna untuk satu komoditas pada satu tingkat pasar. Tanpa penjaga ini, rata-rata akan mencampur harga beras dengan harga daging sapi, dan harga eceran dengan harga produsen, lalu memunculkan angka yang kelihatan meyakinkan tapi tidak berarti apa pun. Measure memilih kosong daripada menyesatkan. Itu sebabnya slicer komoditas wajib single-select.
+`HASONEVALUE` adalah penjaga pertama. Selisih termahal-termurah hanya bermakna untuk satu komoditas pada satu tingkat pasar. Tanpa penjaga ini, rata-rata akan mencampur harga beras dengan daging sapi, dan harga eceran dengan produsen, lalu memunculkan angka yang kelihatan meyakinkan tapi hampa. Measure memilih kosong daripada menyesatkan. Itu sebabnya slicer komoditas wajib single select.
+
+`NOT ISBLANK([@avg])` adalah penjaga kedua, dan ini sempat jadi bug. `VALUES(Wilayah[Nama])` mengembalikan ke-34 provinsi, termasuk yang tidak punya data untuk kombinasi tertentu (misalnya harga produsen cabai di provinsi bukan penghasil). DAX mengurutkan BLANK paling rendah, jadi `Provinsi Termurah` sempat menunjuk provinsi kosong, bukan yang benar-benar termurah. Menyaring baris kosong sebelum perangkingan memperbaikinya. Uji regresi `murah_com13_produsen` mengunci perbaikan ini.
+
+`Provinsi Termahal` dan `Provinsi Termurah` memakai `Provs` yang sama lalu `TOPN(1, Provs, [@avg], DESC/ASC, Wilayah[Nama], ASC)`. Argumen kedua `Wilayah[Nama], ASC` memutus seri secara alfabetis.
 
 `Wilayah[Level] = "Provinsi"` membuang baris nasional, yang kalau ikut akan hampir selalu menempati salah satu ujung ekstrem.
+
+**Margin %:**
+
+```dax
+Margin % = AVERAGE(Margin[Rasio]) - 1
+```
+
+`Rasio` adalah eceran dibagi produsen. Dikurangi 1 agar terbaca sebagai persen kenaikan: rasio 1,38 berarti eceran 38% di atas produsen. Ini rata-rata dari rasio, bukan rasio dari rata-rata; keduanya berbeda, dan rata-rata rasio lebih jujur mewakili tiap wilayah-hari. Baris terbalik (eceran lebih murah) ikut terhitung sebagai rasio di bawah 1, jadi menariknya turun, bukan disembunyikan.
 
 **Hari Terbalik %:**
 
@@ -288,7 +324,7 @@ python scripts/check.py
 
 Perintah pertama menjalankan 10 query DAX pada model yang hidup dan menyimpan hasilnya. Perintah kedua menghitung ulang angka yang sama dengan SQL di atas Parquet aslinya, lalu membandingkan. Toleransinya: jumlah baris harus persis, rata-rata 1 rupiah, pecahan 1e-6.
 
-Hasil terakhir: **10/10 cocok**. Misalnya harga Cabai Rawit Merah nasional tingkat Pasar Tradisional tahun 2025: DAX dan DuckDB sama-sama Rp65.790,23.
+Hasil terakhir: **15/15 cocok**. Misalnya harga Cabai Rawit Merah nasional tingkat Pasar Tradisional tahun 2025: DAX dan DuckDB sama-sama Rp65.790,23.
 
 Pengecekan ini juga diuji negatif: satu query sengaja dibuat salah, dan `check.py` benar-benar gagal (exit 1). Pengecekan yang tidak pernah bisa gagal tidak membuktikan apa pun.
 

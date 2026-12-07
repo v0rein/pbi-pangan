@@ -27,7 +27,7 @@
   "name": "count_tier",
   "kind": "count",
   "dax": "EVALUATE ROW(\"v\", COUNTROWS(Tier))",
-  "sql": "select 4"
+  "sql": "select count(distinct tier) from 'data/price.parquet'"
  },
  {
   "name": "avg_nat_t1_com16_2025",
@@ -58,5 +58,35 @@
   "kind": "blank",
   "dax": "EVALUATE ROW(\"v\", CALCULATE([Perubahan YoY %], Komoditas[KomoditasID]=\"com_16\", Tier[TierID]=1, Wilayah[WilayahID]=\"0\", Kalender[Bulan]=DATE(2018,6,1)))",
   "sql": "select 1"
+ },
+ {
+  "name": "murah_com13_produsen",
+  "kind": "str",
+  "dax": "EVALUATE ROW(\"v\", CALCULATE([Provinsi Termurah], Wilayah[Level]=\"Provinsi\", Komoditas[Nama]=\"Cabai Merah Besar\", Tier[Nama]=\"Produsen\"))",
+  "sql": "with p as (select region_id, avg(price_idr) a from 'data/price.parquet'\n           where commodity_id='com_13' and tier=4 and region_level=1 and not withdrawn group by 1)\n           select r.name from p join 'data/dim_region.parquet' r on r.region_id=p.region_id\n           order by p.a asc, r.name asc limit 1"
+ },
+ {
+  "name": "mahal_com13_produsen",
+  "kind": "str",
+  "dax": "EVALUATE ROW(\"v\", CALCULATE([Provinsi Termahal], Wilayah[Level]=\"Provinsi\", Komoditas[Nama]=\"Cabai Merah Besar\", Tier[Nama]=\"Produsen\"))",
+  "sql": "with p as (select region_id, avg(price_idr) a from 'data/price.parquet'\n           where commodity_id='com_13' and tier=4 and region_level=1 and not withdrawn group by 1)\n           select r.name from p join 'data/dim_region.parquet' r on r.region_id=p.region_id\n           order by p.a desc, r.name asc limit 1"
+ },
+ {
+  "name": "mom_default_complete_month",
+  "kind": "frac",
+  "dax": "EVALUATE ROW(\"v\", CALCULATE([Perubahan MoM %], Komoditas[KomoditasID]=\"com_11\", Tier[TierID]=1, Wilayah[Level]=\"Nasional\"))",
+  "sql": "with m as (select date_trunc('month', date) mo, avg(price_idr) a from 'data/price.parquet'\n           where commodity_id='com_11' and tier=1 and region_id='0' and region_level<=1 and not withdrawn\n           and date_trunc('month', date) in (DATE '2026-10-01', DATE '2026-11-01') group by 1)\n           select (max(a) filter (where mo=DATE '2026-11-01') - max(a) filter (where mo=DATE '2026-10-01'))\n                / max(a) filter (where mo=DATE '2026-10-01') from m"
+ },
+ {
+  "name": "harga_terakhir_nat_t1_com16",
+  "kind": "avg",
+  "dax": "EVALUATE ROW(\"v\", CALCULATE([Harga Terakhir], Komoditas[KomoditasID]=\"com_16\", Tier[TierID]=1, Wilayah[WilayahID]=\"0\"))",
+  "sql": "select avg(price_idr) from 'data/price.parquet' where commodity_id='com_16' and tier=1\n           and region_id='0' and region_level<=1 and not withdrawn\n           and date=(select max(date) from 'data/price.parquet' where commodity_id='com_16' and tier=1 and region_id='0')"
+ },
+ {
+  "name": "margin_pct_prov",
+  "kind": "frac",
+  "dax": "EVALUATE ROW(\"v\", CALCULATE([Margin %], Wilayah[Level]=\"Provinsi\"))",
+  "sql": "select avg(retail_over_producer)-1 from 'data/spread.parquet'\n           where region_id not like '%/%' and region_id<>'0'"
  }
 ]

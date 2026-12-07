@@ -9,3 +9,4 @@ checks/*.tmp
 **/.pbi/editorSettings.json
 checks/req.json
 checks/dax_results.csv
+__pycache__/

@@ -2,7 +2,7 @@
 
 A Power BI report on Indonesian food prices, 2018–2026, built on the public [harga-pangan](https://github.com/v0rein/harga-pangan) Parquet archive. It covers 21 strategic commodities across 34 provinces and four market tiers, from traditional retail to producer.
 
-Every key number in the report is recomputed with DuckDB from the source Parquet and checked automatically. The last run matched 10 of 10.
+Fifteen checks recompute the report's key numbers with DuckDB from the source Parquet and compare them with the live DAX. The last run matched 15 of 15.
 
 ![Ringkasan](docs/img/1-ringkasan.png)
 
@@ -40,14 +40,15 @@ Star schema with two fact tables and four dimensions. All relationships are many
 Decisions that matter for the numbers:
 
 - **Averages never mix tiers, or the national row with provinces.** Each page has fixed tier and level filters. Measures that compare provinces return BLANK unless exactly one commodity and one tier are selected. That is better than a confident average of rice and beef.
-- **Month-over-month and year-over-year changes compare monthly averages,** so a half-finished month is never set against a full one. They return BLANK when either month has no data, so a gap does not look like a 100% drop.
+- **Month-over-month and year-over-year changes compare the last complete month,** so a part-finished month is never set against a full one. The source stops mid-December, so the cards read November against October. They return BLANK when either month has no data, so a gap does not look like a 100% drop.
+- **Province rankings skip provinces with no data.** Producer prices only exist in producing regions, and DAX sorts BLANK lowest, so without that filter "cheapest province" would name an empty one. A regression check pins this.
 - **Retail below producer price is flagged, not dropped.** 57,703 rows show it. It is 6.85% of province rows and 0.59% of national rows, because producer prices only exist where the crop is grown.
 
 The reasoning behind every query and measure, with interview-style Q&A, is in [`docs/walkthrough.md`](docs/walkthrough.md) (Indonesian).
 
 ## Run it
 
-Requirements: Power BI Desktop (free, Windows), plus Python with `duckdb` and Node.js if you want to run the checks.
+Requirements: Power BI Desktop (free, Windows). The checks additionally need Node.js and Python with `duckdb`.
 
 1. Download the Parquet files from the [harga-pangan `data` release](https://github.com/v0rein/harga-pangan/releases/tag/data) into `data/`. Data is not committed to this repo.
 2. Open `pbi-pangan.pbip` in Power BI Desktop.
@@ -61,7 +62,9 @@ node scripts/mcp.mjs --capture scripts/dax_checks.json checks/dax_results.csv
 python scripts/check.py
 ```
 
-The first command runs 10 DAX queries against the open model through the [Power BI Modeling MCP](https://github.com/microsoft/powerbi-modeling-mcp) and saves the answers. The second recomputes the same numbers with DuckDB over the Parquet and compares them: row counts exactly, averages within 1 IDR, fractions within 1e-6. It exits 1 on any mismatch.
+The first command runs 15 DAX queries against the open model through the [Power BI Modeling MCP](https://github.com/microsoft/powerbi-modeling-mcp) and saves the answers to `checks/dax_results.csv`. It needs Power BI Desktop open with this project loaded, and fetches the MCP server through `npx` on first use. The second command recomputes the same numbers with DuckDB over the Parquet and compares them: row counts and province names exactly, averages within 1 IDR, fractions within 1e-6. It exits 1 on any mismatch, on an empty capture, or when a check has no result.
+
+The checks cover the row counts, a national average, both change measures, province disparity and rankings, retail-vs-producer margin, and the inverted share. The two measures that a review found wrong, the part-month comparison and the blank-province ranking, are pinned as regression checks.
 
 ## How it was built
 
