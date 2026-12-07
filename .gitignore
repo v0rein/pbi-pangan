@@ -1,0 +1,8 @@
+# data: downloaded from harga-pangan Release, never committed
+data/
+*.parquet
+# power bi local cache / settings
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+# check scratch
+checks/*.tmp
