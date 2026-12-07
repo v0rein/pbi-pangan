@@ -65,6 +65,19 @@
             }
           }
         }
+      ],
+      "header": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Periode'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "syncGroup": {

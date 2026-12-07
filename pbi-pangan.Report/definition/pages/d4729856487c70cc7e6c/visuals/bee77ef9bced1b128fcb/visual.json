@@ -134,6 +134,21 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Harga rata-rata per bulan'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }
