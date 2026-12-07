@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "dcb64204b068de9055ac",
+  "position": {
+    "x": 1744.5783132530119,
+    "y": 281.4457831325301,
+    "z": 5000,
+    "height": 150.36144578313252,
+    "width": 175.42168674698794,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Perubahan YoY %"
+                }
+              },
+              "queryRef": "_Measures.Perubahan YoY %",
+              "nativeQueryRef": "Perubahan YoY %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

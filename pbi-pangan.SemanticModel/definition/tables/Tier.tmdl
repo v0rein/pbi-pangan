@@ -21,3 +21,5 @@ table Tier
 				in
 				    Source
 
+	annotation PBI_ResultType = Table
+

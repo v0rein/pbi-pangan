@@ -4,22 +4,27 @@ table Kalender
 
 	column Tanggal
 		isUnique
+		lineageTag: 8a9ed36a-4ff1-4643-9839-17535fe49c62
 		isNameInferred
 		sourceColumn: [Tanggal]
 
 	column Tahun
+		lineageTag: 8b544a49-b179-4dbc-a731-21a4207999cc
 		isNameInferred
 		sourceColumn: [Tahun]
 
 	column BulanKe
+		lineageTag: f17284b2-faea-4a04-a1be-b27b6f21c5eb
 		isNameInferred
 		sourceColumn: [BulanKe]
 
 	column Bulan
+		lineageTag: 8db64a37-71c1-4d76-85c5-ccc49faccac3
 		isNameInferred
 		sourceColumn: [Bulan]
 
 	column BulanNama
+		lineageTag: 28ea2a30-affd-4314-9cb6-eb153da00996
 		isNameInferred
 		sourceColumn: [BulanNama]
 		sortByColumn: BulanKe

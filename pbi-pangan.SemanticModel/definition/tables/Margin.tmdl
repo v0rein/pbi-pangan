@@ -3,8 +3,14 @@ table Margin
 
 	column Tanggal
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: e84082d3-1499-4b66-8192-3eb1ba5de984
+		summarizeBy: none
 		sourceColumn: Tanggal
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column KomoditasID
 		dataType: string
@@ -60,4 +66,6 @@ table Margin
 				        {"Selisih", Int64.Type}, {"Rasio", type number}})
 				in
 				    Typed
+
+	annotation PBI_ResultType = Table
 

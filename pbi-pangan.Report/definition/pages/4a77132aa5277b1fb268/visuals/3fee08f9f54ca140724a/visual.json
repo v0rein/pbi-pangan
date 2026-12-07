@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "3fee08f9f54ca140724a",
+  "position": {
+    "x": 10,
+    "y": 321.66666666666669,
+    "z": 2001,
+    "height": 218.33333333333334,
+    "width": 221.66666666666669,
+    "tabOrder": 2001
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Disparitas Provinsi"
+                }
+              },
+              "queryRef": "_Measures.Disparitas Provinsi",
+              "nativeQueryRef": "Disparitas Provinsi"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

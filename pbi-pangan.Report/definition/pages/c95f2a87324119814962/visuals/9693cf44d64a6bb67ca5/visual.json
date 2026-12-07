@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9693cf44d64a6bb67ca5",
+  "position": {
+    "x": 1744.5783132530119,
+    "y": 0,
+    "z": 3000,
+    "height": 150.36144578313252,
+    "width": 175.42168674698794,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Harga Terakhir"
+                }
+              },
+              "queryRef": "_Measures.Harga Terakhir",
+              "nativeQueryRef": "Harga Terakhir"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

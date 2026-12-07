@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
-annotation PBI_QueryOrder = ["DataFolder"]
+annotation PBI_QueryOrder = ["DataFolder","Tier","Komoditas","Wilayah","Harga","Margin"]
 
 ref table Tier
 ref table Komoditas

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "0b73fdb2e0740a825d3a",
+  "position": {
+    "x": 10,
+    "y": 540,
+    "z": 2002,
+    "height": 206.66666666666669,
+    "width": 221.66666666666669,
+    "tabOrder": 2002
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Provinsi Termahal"
+                }
+              },
+              "queryRef": "_Measures.Provinsi Termahal",
+              "nativeQueryRef": "Provinsi Termahal"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

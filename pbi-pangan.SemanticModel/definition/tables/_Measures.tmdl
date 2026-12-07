@@ -77,6 +77,7 @@ table _Measures
 		lineageTag: 11c06462-685f-45d3-acbe-3c4797af3927
 
 	column Placeholder
+		lineageTag: d762a3b3-b954-4330-bc2d-e8f9c7033d09
 		isNameInferred
 		sourceColumn: [Placeholder]
 

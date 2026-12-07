@@ -7,7 +7,99 @@
         "x": 0,
         "y": 0
       },
-      "nodes": [],
+      "nodes": [
+        {
+          "location": {
+            "x": 947.61580807935445,
+            "y": 223.22279402806919
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "70457bcf-c0e1-4d4e-b281-f8b9dec2662d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 427.67025104261825,
+            "y": 292.03134465395141
+          },
+          "nodeIndex": "Harga",
+          "nodeLineageTag": "c594db09-99cc-4e05-994e-cac8fdd66373",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.014985408984,
+            "y": -50
+          },
+          "nodeIndex": "Kalender",
+          "nodeLineageTag": "6ed86bbb-3238-449f-b4f4-4e1e0e0f7e26",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 222.78445163942274,
+            "y": 544.44558805613838
+          },
+          "nodeIndex": "Komoditas",
+          "nodeLineageTag": "2819b8ec-0232-416a-9365-1c2381735a38",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 219.66625295697816
+          },
+          "nodeIndex": "Margin",
+          "nodeLineageTag": "fbaf38bd-8978-45ad-9611-90dd5fdf8526",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 713.61580807935434,
+            "y": 157.00222719216367
+          },
+          "nodeIndex": "Tier",
+          "nodeLineageTag": "d587f502-d526-4231-bb6e-7e62748ebafc",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.023425405694752,
+            "y": 15.282565699345241
+          },
+          "nodeIndex": "Wilayah",
+          "nodeLineageTag": "a1fe3481-74cb-4dd4-aaf7-14a264a9e260",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
       "name": "All tables",
       "zoomValue": 100,
       "pinKeyFieldsToTop": false,

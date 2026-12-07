@@ -3,8 +3,14 @@ table Harga
 
 	column Tanggal
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: f0690682-9cb1-43e1-9826-549a8c5612ab
+		summarizeBy: none
 		sourceColumn: Tanggal
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column TierID
 		dataType: int64
@@ -40,4 +46,6 @@ table Harga
 				        {"KomoditasID", type text}, {"WilayahID", type text}, {"Harga", Int64.Type}})
 				in
 				    Typed
+
+	annotation PBI_ResultType = Table
 

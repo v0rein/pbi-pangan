@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "5d6da9613d58c936fafb",
+  "position": {
+    "x": 923.436669619132,
+    "y": 0,
+    "z": 2000,
+    "height": 1079.8937112488929,
+    "width": 996.563330380868,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Wilayah"
+                    }
+                  },
+                  "Property": "Nama"
+                }
+              },
+              "queryRef": "Wilayah.Nama",
+              "nativeQueryRef": "Nama",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Harga Rata-rata"
+                }
+              },
+              "queryRef": "_Measures.Harga Rata-rata",
+              "nativeQueryRef": "Harga Rata-rata"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Harga Rata-rata"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
