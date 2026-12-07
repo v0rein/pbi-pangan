@@ -18,6 +18,8 @@ ref table Komoditas
 ref table Wilayah
 ref table Harga
 ref table Margin
+ref table Kalender
+ref table _Measures
 
 ref cultureInfo en-US
 

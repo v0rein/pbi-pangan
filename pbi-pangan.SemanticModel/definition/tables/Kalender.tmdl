@@ -1,0 +1,40 @@
+table Kalender
+	lineageTag: 6ed86bbb-3238-449f-b4f4-4e1e0e0f7e26
+	dataCategory: Time
+
+	column Tanggal
+		isUnique
+		isNameInferred
+		sourceColumn: [Tanggal]
+
+	column Tahun
+		isNameInferred
+		sourceColumn: [Tahun]
+
+	column BulanKe
+		isNameInferred
+		sourceColumn: [BulanKe]
+
+	column Bulan
+		isNameInferred
+		sourceColumn: [Bulan]
+
+	column BulanNama
+		isNameInferred
+		sourceColumn: [BulanNama]
+		sortByColumn: BulanKe
+
+	partition Kalender = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    CALENDAR(DATE(2018,1,1), DATE(2026,12,31)),
+				    "Tanggal", [Date],
+				    "Tahun", YEAR([Date]),
+				    "BulanKe", MONTH([Date]),
+				    "Bulan", DATE(YEAR([Date]), MONTH([Date]), 1),
+				    "BulanNama", SWITCH(MONTH([Date]),
+				        1,"Januari", 2,"Februari", 3,"Maret", 4,"April", 5,"Mei", 6,"Juni",
+				        7,"Juli", 8,"Agustus", 9,"September", 10,"Oktober", 11,"November", "Desember")
+				)
+

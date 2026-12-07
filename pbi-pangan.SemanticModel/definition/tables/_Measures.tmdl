@@ -1,0 +1,86 @@
+table _Measures
+	lineageTag: 70457bcf-c0e1-4d4e-b281-f8b9dec2662d
+
+	measure 'Harga Rata-rata' = AVERAGE(Harga[Harga])
+		formatString: #,0
+		displayFolder: 1 Ringkasan
+		lineageTag: bd282cb6-e6b0-4cb2-915e-c0284c8d6b99
+
+	measure 'Harga Terakhir' =
+			VAR TglAkhir = CALCULATE(MAX(Harga[Tanggal]), ALLSELECTED(Kalender))
+			RETURN CALCULATE(AVERAGE(Harga[Harga]), Kalender[Tanggal] = TglAkhir)
+		formatString: #,0
+		displayFolder: 1 Ringkasan
+		lineageTag: 37002662-74bf-4d84-971e-7a32f698d783
+
+	/// Monthly average vs the previous month. BLANK when either month has no data.
+	measure 'Perubahan MoM %' =
+			VAR TglAkhir = MAX(Kalender[Tanggal])
+			VAR Mth = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(TglAkhir, -1) + 1)
+			VAR Prev = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(MAX(Kalender[Tanggal]), -2) + 1)
+			RETURN IF(ISBLANK(Mth) || ISBLANK(Prev), BLANK(), DIVIDE(Mth - Prev, Prev))
+		formatString: 0.0%
+		displayFolder: 1 Ringkasan
+		lineageTag: d4b394b3-42ef-4701-af0a-399901377306
+
+	/// Monthly average vs the same month last year. BLANK in 2018, the first year.
+	measure 'Perubahan YoY %' =
+			VAR TglAkhir = MAX(Kalender[Tanggal])
+			VAR Mth = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(TglAkhir, -1) + 1)
+			VAR PrevYear = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender),
+			    Kalender[Bulan] = EDATE(EOMONTH(MAX(Kalender[Tanggal]), -1) + 1, -12))
+			RETURN IF(ISBLANK(Mth) || ISBLANK(PrevYear), BLANK(), DIVIDE(Mth - PrevYear, PrevYear))
+		formatString: 0.0%
+		displayFolder: 1 Ringkasan
+		lineageTag: 89a754c6-ce1c-4f2a-89e7-0b96c856a142
+
+	/// Most expensive minus cheapest province average. BLANK unless one commodity and one tier are selected.
+	measure 'Disparitas Provinsi' =
+			VAR Provs = CALCULATETABLE(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), Wilayah[Level] = "Provinsi")
+			RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]), MAXX(Provs, [@avg]) - MINX(Provs, [@avg]))
+		formatString: #,0
+		displayFolder: 2 Antar Provinsi
+		lineageTag: 696c436d-3deb-484f-91b2-a9ad572c8168
+
+	/// Ties go to the first province alphabetically.
+	measure 'Provinsi Termahal' =
+			VAR Provs = CALCULATETABLE(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), Wilayah[Level] = "Provinsi")
+			VAR Ranked = TOPN(1, Provs, [@avg], DESC, Wilayah[Nama], ASC)
+			RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]), MAXX(Ranked, Wilayah[Nama]))
+		displayFolder: 2 Antar Provinsi
+		lineageTag: d954b637-bbff-457e-b657-daf1166a25fe
+
+	/// Ties go to the first province alphabetically.
+	measure 'Provinsi Termurah' =
+			VAR Provs = CALCULATETABLE(ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))), Wilayah[Level] = "Provinsi")
+			VAR Ranked = TOPN(1, Provs, [@avg], ASC, Wilayah[Nama], ASC)
+			RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]), MAXX(Ranked, Wilayah[Nama]))
+		displayFolder: 2 Antar Provinsi
+		lineageTag: 1465bda7-362e-4e12-a048-d1e49122ad4c
+
+	/// Retail minus producer price, in rupiah.
+	measure 'Margin Rata-rata' = AVERAGE(Margin[Selisih])
+		formatString: #,0
+		displayFolder: 4 Eceran vs Produsen
+		lineageTag: 0b689def-6bdd-48c6-b53d-5028f9f411a2
+
+	/// Average of retail/producer minus 1. Inverted rows count as negative.
+	measure 'Margin %' = AVERAGE(Margin[Rasio]) - 1
+		formatString: 0.0%
+		displayFolder: 4 Eceran vs Produsen
+		lineageTag: 61ed2102-c9e9-4ed5-9dfd-524db1b27168
+
+	/// Share of region-days where retail is below producer price. Counts rows, not calendar days.
+	measure 'Hari Terbalik %' = DIVIDE(COUNTROWS(FILTER(Margin, Margin[Terbalik])), COUNTROWS(Margin))
+		formatString: 0.0%
+		displayFolder: 4 Eceran vs Produsen
+		lineageTag: 11c06462-685f-45d3-acbe-3c4797af3927
+
+	column Placeholder
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Placeholder", 1)
+

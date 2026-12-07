@@ -1,0 +1,28 @@
+relationship Harga_Tanggal_Kalender
+	fromColumn: Harga.Tanggal
+	toColumn: Kalender.Tanggal
+
+relationship Harga_KomoditasID_Komoditas
+	fromColumn: Harga.KomoditasID
+	toColumn: Komoditas.KomoditasID
+
+relationship Harga_WilayahID_Wilayah
+	fromColumn: Harga.WilayahID
+	toColumn: Wilayah.WilayahID
+
+relationship Harga_TierID_Tier
+	fromColumn: Harga.TierID
+	toColumn: Tier.TierID
+
+relationship Margin_Tanggal_Kalender
+	fromColumn: Margin.Tanggal
+	toColumn: Kalender.Tanggal
+
+relationship Margin_KomoditasID_Komoditas
+	fromColumn: Margin.KomoditasID
+	toColumn: Komoditas.KomoditasID
+
+relationship Margin_WilayahID_Wilayah
+	fromColumn: Margin.WilayahID
+	toColumn: Wilayah.WilayahID
+
