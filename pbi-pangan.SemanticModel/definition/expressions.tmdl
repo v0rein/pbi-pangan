@@ -1,0 +1,6 @@
+/// Folder holding the harga-pangan parquet files. Must end with a backslash.
+expression DataFolder = "D:\Portofolio\pbi-pangan\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 440bb66c-5dca-4e77-ae9e-5d16cee4b8ff
+
+	annotation PBI_ResultType = Text
+

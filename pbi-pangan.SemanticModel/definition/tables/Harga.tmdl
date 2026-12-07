@@ -1,0 +1,43 @@
+table Harga
+	lineageTag: c594db09-99cc-4e05-994e-cac8fdd66373
+
+	column Tanggal
+		dataType: dateTime
+		lineageTag: f0690682-9cb1-43e1-9826-549a8c5612ab
+		sourceColumn: Tanggal
+
+	column TierID
+		dataType: int64
+		lineageTag: 9d3c61a4-0878-4b87-a203-cc70f3dffe16
+		sourceColumn: TierID
+
+	column KomoditasID
+		dataType: string
+		lineageTag: ac476ac1-2225-4823-b8b8-5dba35bd0518
+		sourceColumn: KomoditasID
+
+	column WilayahID
+		dataType: string
+		lineageTag: 6135adc1-42ce-430b-80e4-0528a253a45f
+		sourceColumn: WilayahID
+
+	column Harga
+		dataType: int64
+		lineageTag: fb919653-b3dc-4e20-b1cf-3f27e835d658
+		sourceColumn: Harga
+
+	partition Harga = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "price.parquet")),
+				    // National + province rows only, and never withdrawn prices.
+				    Kept = Table.SelectRows(Source, each [region_level] <= 1 and not [withdrawn]),
+				    Selected = Table.SelectColumns(Kept, {"date", "tier", "commodity_id", "region_id", "price_idr"}),
+				    Renamed = Table.RenameColumns(Selected, {{"date", "Tanggal"}, {"tier", "TierID"},
+				        {"commodity_id", "KomoditasID"}, {"region_id", "WilayahID"}, {"price_idr", "Harga"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Tanggal", type date}, {"TierID", Int64.Type},
+				        {"KomoditasID", type text}, {"WilayahID", type text}, {"Harga", Int64.Type}})
+				in
+				    Typed
+

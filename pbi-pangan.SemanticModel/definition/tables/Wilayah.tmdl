@@ -1,0 +1,32 @@
+table Wilayah
+	lineageTag: a1fe3481-74cb-4dd4-aaf7-14a264a9e260
+
+	column WilayahID
+		dataType: string
+		lineageTag: c7c898b4-7483-4557-bfb3-41631bd4b652
+		sourceColumn: WilayahID
+
+	column Nama
+		dataType: string
+		lineageTag: 0e4da492-15ce-4e20-a6c7-28835ff55a3c
+		sourceColumn: Nama
+
+	column Level
+		dataType: string
+		lineageTag: 6bcb5727-3232-465d-a08b-c60f7cbcac0c
+		sourceColumn: Level
+
+	partition Wilayah = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_region.parquet")),
+				    // National (0) + provinces (1); cities are out of scope.
+				    Kept = Table.SelectRows(Source, each [region_level] <= 1),
+				    WithLevel = Table.AddColumn(Kept, "Level", each if [region_level] = 0 then "Nasional" else "Provinsi", type text),
+				    Selected = Table.SelectColumns(WithLevel, {"region_id", "name", "Level"}),
+				    Renamed = Table.RenameColumns(Selected, {{"region_id", "WilayahID"}, {"name", "Nama"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"WilayahID", type text}, {"Nama", type text}})
+				in
+				    Typed
+

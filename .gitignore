@@ -6,3 +6,5 @@ data/
 **/.pbi/localSettings.json
 # check scratch
 checks/*.tmp
+**/.pbi/editorSettings.json
+checks/req.json

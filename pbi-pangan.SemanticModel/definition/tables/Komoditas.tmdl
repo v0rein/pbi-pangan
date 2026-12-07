@@ -1,0 +1,35 @@
+table Komoditas
+	lineageTag: 2819b8ec-0232-416a-9365-1c2381735a38
+
+	column KomoditasID
+		dataType: string
+		lineageTag: 88177912-9242-4718-a997-0ed4aad344b5
+		sourceColumn: KomoditasID
+
+	column Nama
+		dataType: string
+		lineageTag: ea034ec2-5c7f-439f-8a03-146fe7c766cd
+		sourceColumn: Nama
+
+	column Kategori
+		dataType: string
+		lineageTag: a51facb2-a783-4d93-ab06-670945ec5a80
+		sourceColumn: Kategori
+
+	partition Komoditas = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_commodity.parquet")),
+				    Tier1 = Table.SelectRows(Source, each [tier] = 1),
+				    Kept = Table.SelectColumns(Tier1, {"commodity_id", "name"}),
+				    Renamed = Table.RenameColumns(Kept, {{"commodity_id", "KomoditasID"}, {"name", "Nama"}}),
+				    // Category by name prefix; source category_id has no name table.
+				    Prefixes = {"Beras", "Daging Ayam", "Daging Sapi", "Telur", "Bawang Merah", "Bawang Putih",
+				                "Cabai Merah", "Cabai Rawit", "Minyak Goreng", "Gula"},
+				    WithKategori = Table.AddColumn(Renamed, "Kategori",
+				        each List.First(List.Select(Prefixes, (p) => Text.StartsWith([Nama], p)), null), type text),
+				    Typed = Table.TransformColumnTypes(WithKategori, {{"KomoditasID", type text}, {"Nama", type text}})
+				in
+				    Typed
+

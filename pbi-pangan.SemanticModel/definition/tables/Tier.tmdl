@@ -1,0 +1,23 @@
+table Tier
+	lineageTag: d587f502-d526-4231-bb6e-7e62748ebafc
+
+	column TierID
+		dataType: int64
+		lineageTag: b56c9e87-8927-4258-98f2-7bc58270b984
+		sourceColumn: TierID
+
+	column Nama
+		dataType: string
+		lineageTag: 5eb3d851-eaa6-485f-8688-31257a0d4a7e
+		sourceColumn: Nama
+
+	partition Tier = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [TierID = Int64.Type, Nama = text],
+				        {{1, "Pasar Tradisional"}, {2, "Pasar Modern"}, {3, "Pedagang Besar"}, {4, "Produsen"}})
+				in
+				    Source
+

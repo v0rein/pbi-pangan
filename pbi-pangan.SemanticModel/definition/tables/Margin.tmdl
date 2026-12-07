@@ -1,0 +1,63 @@
+table Margin
+	lineageTag: fbaf38bd-8978-45ad-9611-90dd5fdf8526
+
+	column Tanggal
+		dataType: dateTime
+		lineageTag: e84082d3-1499-4b66-8192-3eb1ba5de984
+		sourceColumn: Tanggal
+
+	column KomoditasID
+		dataType: string
+		lineageTag: 14c8d4f7-afc1-4e10-87f8-fcb8077de0ee
+		sourceColumn: KomoditasID
+
+	column WilayahID
+		dataType: string
+		lineageTag: 3c489f59-ba55-4d2a-91c9-46765d59ce88
+		sourceColumn: WilayahID
+
+	column Eceran
+		dataType: int64
+		lineageTag: 291e8794-5dea-4929-9f29-bb6c74d470ef
+		sourceColumn: Eceran
+
+	column Produsen
+		dataType: int64
+		lineageTag: 3c23981c-0bed-413c-86bc-26837c47370e
+		sourceColumn: Produsen
+
+	column Selisih
+		dataType: int64
+		lineageTag: 5cfaf073-cd4c-44d9-a643-ea32929bf385
+		sourceColumn: Selisih
+
+	column Rasio
+		dataType: double
+		lineageTag: 72377647-1b23-49f0-a323-8e205dee5d9f
+		sourceColumn: Rasio
+
+	column Terbalik
+		dataType: boolean
+		lineageTag: 7b7ecb39-229d-43d2-9f17-859738406fb4
+		sourceColumn: Terbalik
+
+	partition Margin = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "spread.parquet")),
+				    // spread has no region_level; city ids contain "/".
+				    Kept = Table.SelectRows(Source, each not Text.Contains([region_id], "/")),
+				    Selected = Table.SelectColumns(Kept, {"date", "commodity_id", "region_id", "retail", "producer",
+				        "retail_minus_producer", "retail_over_producer"}),
+				    Renamed = Table.RenameColumns(Selected, {{"date", "Tanggal"}, {"commodity_id", "KomoditasID"},
+				        {"region_id", "WilayahID"}, {"retail", "Eceran"}, {"producer", "Produsen"},
+				        {"retail_minus_producer", "Selisih"}, {"retail_over_producer", "Rasio"}}),
+				    // Flag, never drop: producer prices only mean much where the crop is grown.
+				    WithFlag = Table.AddColumn(Renamed, "Terbalik", each [Eceran] < [Produsen], type logical),
+				    Typed = Table.TransformColumnTypes(WithFlag, {{"Tanggal", type date}, {"KomoditasID", type text},
+				        {"WilayahID", type text}, {"Eceran", Int64.Type}, {"Produsen", Int64.Type},
+				        {"Selisih", Int64.Type}, {"Rasio", type number}})
+				in
+				    Typed
+
