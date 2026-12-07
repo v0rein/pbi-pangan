@@ -8,3 +8,4 @@ data/
 checks/*.tmp
 **/.pbi/editorSettings.json
 checks/req.json
+checks/dax_results.csv

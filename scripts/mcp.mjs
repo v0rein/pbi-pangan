@@ -1,9 +1,10 @@
 // Drive the Power BI Modeling MCP against the one open Power BI Desktop.
 // usage: node scripts/mcp.mjs <tool> '<json request>' [<tool> '<json>' ...]
 //        node scripts/mcp.mjs --file req.json      (req.json: [{"tool":..,"request":{..}}])
+//        node scripts/mcp.mjs --capture checks.json out.csv   (run each check's "dax", write name,value)
 // Exits 1 if no/multiple Desktop instances, on timeout, or on any tool error.
 import { spawn } from "node:child_process";
-import { readdirSync, existsSync, readFileSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const TIMEOUT = Number(process.env.MCP_TIMEOUT_MS ?? 600000);
@@ -19,7 +20,10 @@ function findExe() {
   die("MCP exe not found. Run once: npx -y @microsoft/powerbi-modeling-mcp@1.0.1 --help");
 }
 
+const capture = process.argv[2] === "--capture" ? { checks: JSON.parse(readFileSync(process.argv[3], "utf8")), out: process.argv[4] } : null;
+
 function parseCalls(argv) {
+  if (capture) return capture.checks.map((c) => ({ tool: "dax_query_operations", request: { operation: "Execute", query: c.dax }, name: c.name }));
   if (argv[0] === "--file") return JSON.parse(readFileSync(argv[1], "utf8"));
   if (argv.length === 0 || argv.length % 2) die("usage: mcp.mjs <tool> '<json>' [...] | --file req.json");
   const calls = [];
@@ -68,13 +72,17 @@ try {
   console.error(`connected: ${desk[0].parentWindowTitle} (port ${desk[0].port})`);
 
   let bad = 0;
+  const rows = ["name,value"];
   for (const c of calls) {
     const t0 = Date.now();
     const r = await tool(c.tool, c.request);
     console.log(`--- ${c.tool} ${c.request.operation ?? ""} (${Date.now() - t0} ms)${r.failed ? " FAILED" : ""}`);
     console.log(r.out);
     bad += r.failed;
+    // DAX results are CSV: header line, then one value (single-cell ROW() query).
+    if (capture) rows.push(`${c.name},${r.failed ? "ERROR" : (r.out.split("\n")[1] ?? "").trim().replace(/"/g, "")}`);
   }
+  if (capture) writeFileSync(capture.out, rows.join("\n") + "\n");
   proc.removeAllListeners("exit"); proc.kill();
   process.exit(bad ? 1 : 0);
 } catch (e) { proc.removeAllListeners("exit"); proc.kill(); die(e.message); }

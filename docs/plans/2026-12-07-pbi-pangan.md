@@ -42,7 +42,7 @@
 
 ### Task 0: Repo bootstrap + MCP helper
 
-**Status:** not started
+**Status:** done
 
 **Files:**
 - Create: `.gitignore`, `scripts/mcp.mjs`
@@ -54,14 +54,14 @@
 
 **Done means:** files listed, helper output of ListLocalInstances, git log one commit.
 
-- [ ] Step 1: `git init`; `.gitignore` with the never-committed list from Global Constraints.
-- [ ] Step 2: User: open Desktop → File → Save As → `D:\Portofolio\pbi-pangan\pbi-pangan.pbip` (Options → Preview features: TMDL format on if offered). Agent verifies `pbi-pangan.SemanticModel/definition/` exists.
-- [ ] Step 3: Write `scripts/mcp.mjs` (locates exe by globbing the npx cache; reinstalls via `npx -y @microsoft/powerbi-modeling-mcp@1.0.1 --help` if missing). With Desktop closed run ListLocalInstances → expect exit 1 "no Power BI Desktop instance". With Desktop open → exit 0, 1 instance.
-- [ ] Step 4: Commit `chore: bootstrap pbip project and mcp helper`.
+- [x] Step 1: `git init`; `.gitignore` with the never-committed list from Global Constraints.
+- [x] Step 2: User: open Desktop → File → Save As → `D:\Portofolio\pbi-pangan\pbi-pangan.pbip` (Options → Preview features: TMDL format on if offered). Agent verifies `pbi-pangan.SemanticModel/definition/` exists.
+- [x] Step 3: Write `scripts/mcp.mjs` (locates exe by globbing the npx cache; reinstalls via `npx -y @microsoft/powerbi-modeling-mcp@1.0.1 --help` if missing). With Desktop closed run ListLocalInstances → expect exit 1 "no Power BI Desktop instance". With Desktop open → exit 0, 1 instance.
+- [x] Step 4: Commit `chore: bootstrap pbip project and mcp helper`.
 
 ### Task 1: Power Query — parameter, dimensions, facts
 
-**Status:** not started
+**Status:** done
 
 **Files:** model only (via MCP); after user Ctrl+S: `pbi-pangan.SemanticModel/definition/**`
 
@@ -71,15 +71,15 @@
 
 **Done means:** COUNTROWS output for all 5 tables, refresh duration of `Harga`.
 
-- [ ] Step 1: Create named expression `DataFolder` (M parameter, `IsParameterQuery=true`). Verify with `named_expression_operations List`.
-- [ ] Step 2: Create `Tier` (`#table`, names from spec), `Komoditas` (dedupe `dim_commodity` on commodity_id; `Kategori` by name prefix: Beras, Daging Ayam, Daging Sapi, Telur, Bawang Merah, Bawang Putih, Cabai Merah, Cabai Rawit, Minyak Goreng, Gula), `Wilayah` (`region_level <= 1`, Level "Nasional" when 0 else "Provinsi"). Each reads `DataFolder & "<file>.parquet"`.
-- [ ] Step 3: Create `Harga` (filter `region_level <= 1` and `not withdrawn`, keep 5 columns, rename `price_idr`→`Harga`) and `Margin` (filter `region_id` without `/`, rename per spec, `Terbalik = Eceran < Produsen`). Types: Tanggal date, Harga/Eceran/Produsen/Selisih int64, Rasio double, Terbalik boolean.
-- [ ] Step 4: Refresh `Harga` alone with timing; then full refresh. Expected counts: Harga 5,448,122 · Margin 885,160 · Komoditas 21 · Wilayah 35 · Tier 4. `EVALUATE FILTER(Komoditas, ISBLANK(Komoditas[Kategori]))` returns 0 rows.
-- [ ] Step 5: User Ctrl+S; agent confirms 5 table `.tmdl` files + `expressions.tmdl` with `DataFolder`. Commit `feat: power query tables over harga-pangan parquet`.
+- [x] Step 1: Create named expression `DataFolder` (M parameter, `IsParameterQuery=true`). Verify with `named_expression_operations List`.
+- [x] Step 2: Create `Tier` (`#table`, names from spec), `Komoditas` (dedupe `dim_commodity` on commodity_id; `Kategori` by name prefix: Beras, Daging Ayam, Daging Sapi, Telur, Bawang Merah, Bawang Putih, Cabai Merah, Cabai Rawit, Minyak Goreng, Gula), `Wilayah` (`region_level <= 1`, Level "Nasional" when 0 else "Provinsi"). Each reads `DataFolder & "<file>.parquet"`.
+- [x] Step 3: Create `Harga` (filter `region_level <= 1` and `not withdrawn`, keep 5 columns, rename `price_idr`→`Harga`) and `Margin` (filter `region_id` without `/`, rename per spec, `Terbalik = Eceran < Produsen`). Types: Tanggal date, Harga/Eceran/Produsen/Selisih int64, Rasio double, Terbalik boolean.
+- [x] Step 4: Refresh `Harga` alone with timing; then full refresh. Expected counts: Harga 5,448,122 · Margin 885,160 · Komoditas 21 · Wilayah 35 · Tier 4. `EVALUATE FILTER(Komoditas, ISBLANK(Komoditas[Kategori]))` returns 0 rows.
+- [x] Step 5: User Ctrl+S; agent confirms 5 table `.tmdl` files + `expressions.tmdl` with `DataFolder`. Commit `feat: power query tables over harga-pangan parquet`.
 
 ### Task 2: Kalender, relationships, measures
 
-**Status:** not started
+**Status:** done
 
 **Interfaces:**
 - Consumes: Task 1 tables.
@@ -87,11 +87,11 @@
 
 **Done means:** relationship list, measure list, one DAX smoke result per measure.
 
-- [ ] Step 1: `Kalender` as DAX calculated table 2018-01-01..2026-12-31; BulanNama via `SWITCH` (Januari..Desember); mark as date table; sort-by-column.
-- [ ] Step 2: Relationships as above; verify with `relationship_operations List` (7 rows: Harga→Kalender/Komoditas/Wilayah/Tier, Margin→Kalender/Komoditas/Wilayah).
-- [ ] Step 3: `_Measures` table + measures, behaviours exactly per spec "Measures" + "Scope rules" (BLANK guards, fraction outputs, ties alphabetical).
-- [ ] Step 4: Smoke: `EVALUATE SUMMARIZECOLUMNS(Kalender[Tahun], TREATAS({"com_16"},Komoditas[KomoditasID]), TREATAS({1},Tier[TierID]), TREATAS({"0"},Wilayah[WilayahID]), "avg",[Harga Rata-rata], "yoy",[Perubahan YoY %])` → 2018 yoy BLANK, other years numeric.
-- [ ] Step 5: User Ctrl+S; commit `feat: calendar, relationships and dax measures`.
+- [x] Step 1: `Kalender` as DAX calculated table 2018-01-01..2026-12-31; BulanNama via `SWITCH` (Januari..Desember); mark as date table; sort-by-column.
+- [x] Step 2: Relationships as above; verify with `relationship_operations List` (7 rows: Harga→Kalender/Komoditas/Wilayah/Tier, Margin→Kalender/Komoditas/Wilayah).
+- [x] Step 3: `_Measures` table + measures, behaviours exactly per spec "Measures" + "Scope rules" (BLANK guards, fraction outputs, ties alphabetical).
+- [x] Step 4: Smoke: `EVALUATE SUMMARIZECOLUMNS(Kalender[Tahun], TREATAS({"com_16"},Komoditas[KomoditasID]), TREATAS({1},Tier[TierID]), TREATAS({"0"},Wilayah[WilayahID]), "avg",[Harga Rata-rata], "yoy",[Perubahan YoY %])` → 2018 yoy BLANK, other years numeric.
+- [x] Step 5: User Ctrl+S; commit `feat: calendar, relationships and dax measures`.
 
 ### Task 3: check.py — DAX vs DuckDB
 
