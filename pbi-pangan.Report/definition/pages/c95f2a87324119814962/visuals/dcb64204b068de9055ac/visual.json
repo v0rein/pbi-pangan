@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "dcb64204b068de9055ac",
   "position": {
-    "x": 1442,
-    "y": 390,
+    "x": 1286,
+    "y": 130,
     "z": 5000,
-    "height": 278,
-    "width": 478,
+    "height": 150,
+    "width": 614,
     "tabOrder": 5000
   },
   "visual": {
@@ -32,6 +32,21 @@
           ]
         }
       }
+    },
+    "visualContainerObjects": {
+      "lockAspect": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "drillFilterOtherVisuals": true
   }
