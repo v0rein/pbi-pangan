@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "87dcde8230798d3f80bc",
   "position": {
-    "x": 10,
+    "x": 0,
     "y": 0,
     "z": 0,
-    "height": 280,
-    "width": 280,
+    "height": 92,
+    "width": 960,
     "tabOrder": 0
   },
   "visual": {
@@ -115,23 +115,5 @@
       "filterChanges": true
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "b26065f1bc46c5fce67d",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Komoditas"
-              }
-            },
-            "Property": "Nama"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

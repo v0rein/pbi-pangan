@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "0b4d4078b6599cece465",
   "position": {
-    "x": 1013.9759036144577,
-    "y": 431.80722891566262,
+    "x": 0,
+    "y": 668,
     "z": 6000,
-    "height": 150,
-    "width": 906,
+    "height": 358,
+    "width": 1920,
     "tabOrder": 6000
   },
   "visual": {
@@ -78,6 +78,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Harga rata-rata nasional per bulan'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "14c4dc7b1a4a5535aff3",
   "position": {
-    "x": 9,
-    "y": 712,
-    "z": 1001,
-    "height": 368,
-    "width": 900,
-    "tabOrder": 1001
+    "x": 0,
+    "y": 1020,
+    "z": 2000,
+    "height": 60,
+    "width": 1920,
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "textbox",
@@ -21,7 +21,7 @@
                   {
                     "value": "Sumber: Bank Indonesia, PIHPS (Tidak Resmi)",
                     "textStyle": {
-                      "fontSize": "28pt"
+                      "fontSize": "24pt"
                     }
                   }
                 ]

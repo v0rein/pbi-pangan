@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "a7373d7d5fa68d5517f9",
   "position": {
-    "x": 10.203720106288751,
-    "y": 290.80602302922944,
+    "x": 0,
+    "y": 278,
     "z": 2000,
-    "height": 462.56864481842337,
-    "width": 731.26660761736048,
+    "height": 738,
+    "width": 1920,
     "tabOrder": 2000
   },
   "visual": {
@@ -51,12 +51,9 @@
                 }
               },
               "queryRef": "Sum(Margin.Eceran)",
-              "nativeQueryRef": "Average of Eceran"
-            }
-          ]
-        },
-        "Y2": {
-          "projections": [
+              "nativeQueryRef": "Eceran",
+              "displayName": "Eceran"
+            },
             {
               "field": {
                 "Aggregation": {
@@ -73,8 +70,9 @@
                   "Function": 1
                 }
               },
-              "queryRef": "Sum(Margin.Produsen)",
-              "nativeQueryRef": "Average of Produsen"
+              "queryRef": "Sum(Margin.Produsen)1",
+              "nativeQueryRef": "Produsen",
+              "displayName": "Produsen"
             }
           ]
         }
@@ -97,6 +95,34 @@
         ],
         "isDefaultSort": true
       }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Harga eceran vs produsen, nasional'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "drillFilterOtherVisuals": true
   },

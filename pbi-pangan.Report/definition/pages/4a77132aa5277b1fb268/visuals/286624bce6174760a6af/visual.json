@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "286624bce6174760a6af",
   "position": {
-    "x": 10,
-    "y": 930,
-    "z": 2004,
-    "height": 150,
-    "width": 548.33333333333337,
-    "tabOrder": 2004
+    "x": 0,
+    "y": 1022,
+    "z": 6000,
+    "height": 58,
+    "width": 1920,
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,9 +19,9 @@
               {
                 "textRuns": [
                   {
-                    "value": "Sumber: Bank Indonesia, PIHPS (Tidak Resmi)",
+                    "value": "Sumber: Bank Indonesia, PIHPS (tidak resmi)",
                     "textStyle": {
-                      "fontSize": "28pt"
+                      "fontSize": "24pt"
                     }
                   }
                 ]

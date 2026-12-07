@@ -3,9 +3,9 @@
   "name": "3c970d66ead8a5ecf0c1",
   "position": {
     "x": 0,
-    "y": 683.5,
+    "y": 1026,
     "z": 7000,
-    "height": 150,
+    "height": 54,
     "width": 906,
     "tabOrder": 7000
   },
@@ -21,7 +21,7 @@
                   {
                     "value": "Sumber: Bank Indonesia, PIHPS (Tidak Resmi)",
                     "textStyle": {
-                      "fontSize": "28pt"
+                      "fontSize": "24pt"
                     }
                   }
                 ]

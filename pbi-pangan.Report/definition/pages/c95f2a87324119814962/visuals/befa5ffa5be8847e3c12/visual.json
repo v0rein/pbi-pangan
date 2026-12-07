@@ -3,10 +3,10 @@
   "name": "befa5ffa5be8847e3c12",
   "position": {
     "x": 0,
-    "y": 0,
+    "y": 12,
     "z": 0,
-    "height": 69.397590361445779,
-    "width": 906.02409638554207,
+    "height": 378,
+    "width": 430,
     "tabOrder": 0
   },
   "visual": {
@@ -102,6 +102,19 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Komoditas'"
                 }
               }
             }
