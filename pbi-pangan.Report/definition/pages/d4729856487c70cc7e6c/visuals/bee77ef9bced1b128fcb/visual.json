@@ -145,6 +145,13 @@
                   "Value": "'Harga rata-rata per bulan'"
                 }
               }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         }

@@ -133,4 +133,174 @@ Kenapa filter visual, bukan halaman: grafik garis memakai angka nasional, sedang
 
 ## Bagian 2. Cara model dibangun
 
-_(menyusul: Power Query, relasi, tiap measure DAX, dan pertanyaan wawancara)_
+Bagian ini menjelaskan apa yang sudah jadi dan kenapa begitu. Tiap bagian ditutup pertanyaan wawancara yang mungkin muncul, beserta jawabannya.
+
+### 2.1 Sumber data: Parquet lokal lewat parameter
+
+Lima file Parquet dari proyek [harga-pangan](https://github.com/v0rein/harga-pangan) ada di folder `data/`. Semua query membacanya lewat satu parameter Power Query bernama `DataFolder`, berisi `D:\Portofolio\pbi-pangan\data\`.
+
+```m
+Source = Parquet.Document(File.Contents(DataFolder & "price.parquet"))
+```
+
+**Kenapa parameter, bukan path langsung.** Kalau path ditulis di setiap query, orang lain yang meng-clone repo ini harus menyunting 5 query. Dengan parameter, cukup satu nilai yang diubah: Home → Transform data → Manage parameters.
+
+**Kenapa Parquet lokal, bukan URL.** `Parquet.Document` resmi hanya mendukung file lokal, Azure Blob, dan ADLS Gen2. Lewat `Web.Contents` harus dibungkus `Binary.Buffer`, yang memuat seluruh file ke memori dan rawan gagal.
+
+> **Wawancara: kenapa pakai parameter untuk sumber data?**
+> Supaya path tidak tersebar di banyak query, dan proyek bisa dipindah folder atau dibagikan tanpa menyunting query satu per satu. Pola yang sama dipakai untuk memisah lingkungan dev dan produksi.
+
+### 2.2 Power Query: memfilter di hulu
+
+Tabel `Harga` dibangun dari `price.parquet`, 17,3 juta baris, lalu disaring:
+
+```m
+Kept = Table.SelectRows(Source, each [region_level] <= 1 and not [withdrawn])
+```
+
+Hasilnya 5.448.122 baris. Dua filter itu ada alasannya:
+
+- `region_level <= 1` menyimpan angka nasional dan 34 provinsi, membuang level kota. Harga produsen di tingkat kota sering tidak bermakna, karena harga produsen hanya terbit di daerah penghasil.
+- `not withdrawn` membuang harga yang ditarik kembali oleh Bank Indonesia. Di data saat ini jumlahnya 0, tapi filternya tetap dipasang supaya revisi sumber di masa depan tidak diam-diam masuk.
+
+Kolom lalu diganti nama ke bahasa Indonesia (`price_idr` → `Harga`) dan tipenya dipastikan, bukan dibiarkan terdeteksi otomatis.
+
+**Catatan penting soal kinerja.** `Parquet.Document` tidak mendukung query folding, artinya filter tidak bisa didorong ke sumber. Power BI membaca seluruh 17,3 juta baris dulu, baru memfilter. Refresh terukur 78 detik. Kalau data membesar, jalan keluarnya memotong Parquet di hulu (misalnya dengan DuckDB), bukan memperbaiki M-nya.
+
+Tabel `Margin` dibangun dari `spread.parquet`. Tabel ini tidak punya kolom `region_level`, jadi baris kota disaring lewat pola id:
+
+```m
+Kept = Table.SelectRows(Source, each not Text.Contains([region_id], "/"))
+```
+
+Lalu ditambah kolom penanda, bukan dibuang:
+
+```m
+WithFlag = Table.AddColumn(Renamed, "Terbalik", each [Eceran] < [Produsen], type logical)
+```
+
+Ada 57.703 baris di mana harga eceran lebih murah daripada harga produsen. Itu bukan data rusak, melainkan kenyataan bahwa harga produsen hanya terbit di daerah penghasil. Barisnya ditandai supaya bisa dihitung dan dijelaskan, tidak dihapus.
+
+Tabel `Komoditas` memetakan kategori dari nama komoditas, karena `category_id` di sumber tidak punya tabel nama:
+
+```m
+WithKategori = Table.AddColumn(Renamed, "Kategori",
+    each List.First(List.Select(Prefixes, (p) => Text.StartsWith([Nama], p)), null), type text)
+```
+
+> **Wawancara: kenapa memfilter di Power Query, bukan dengan DAX?**
+> Baris yang tidak pernah dipakai sebaiknya tidak masuk model. Memfilter di M memperkecil model dan mempercepat semua measure. Filter DAX harus dievaluasi ulang setiap kali visual digambar.
+
+> **Wawancara: apa itu query folding, dan kenapa di sini tidak terjadi?**
+> Folding adalah kemampuan Power Query menerjemahkan langkah transformasi menjadi query di sumber data, misalnya `WHERE` di SQL, sehingga penyaringan dikerjakan di sumber. Konektor Parquet file tidak mendukungnya, jadi seluruh file dibaca dulu. Yang mengecil adalah ukuran model, bukan waktu baca.
+
+### 2.3 Model bintang
+
+Tujuh tabel: dua fakta (`Harga`, `Margin`), empat dimensi (`Komoditas`, `Wilayah`, `Tier`, `Kalender`), dan satu tabel khusus measure (`_Measures`).
+
+```
+  Kalender ──┐        ┌── Komoditas
+             ├─ Harga ─┤
+  Tier ──────┘        └── Wilayah
+
+  Kalender ──┐         ┌── Komoditas
+             ├─ Margin ─┤
+             ┘         └── Wilayah
+```
+
+Tujuh relasi, semuanya banyak-ke-satu dengan **arah filter tunggal** (single direction). Relasi dua arah sengaja dihindari: arah dua membuka jalur filter yang ambigu saat dua tabel fakta berbagi dimensi yang sama, dan hasilnya sulit ditelusuri.
+
+`Margin` tidak tersambung ke `Tier`, karena setiap barisnya sudah merupakan perbandingan antar tingkat pasar (eceran vs produsen).
+
+`Kalender` adalah tabel kalkulasi DAX 2018–2026 yang **ditandai sebagai date table** (Mark as date table). Tanpa itu, fungsi kecerdasan waktu DAX tidak bisa diandalkan. `BulanNama` diurutkan menurut `BulanKe`, supaya heatmap urut Januari–Desember, bukan April–Agustus–Desember menurut alfabet.
+
+> **Wawancara: kenapa skema bintang, bukan satu tabel besar?**
+> Dimensi yang terpisah membuat slicer dan pengelompokan konsisten di semua visual, tidak ada duplikasi nama, dan mesin VertiPaq memampatkan tabel fakta yang sempit jauh lebih baik.
+
+> **Wawancara: kenapa arah filter tunggal?**
+> Arah dua bisa menciptakan jalur filter berganda, dan dengan dua tabel fakta yang berbagi dimensi, hasilnya bisa membengkak tak terduga. Arah tunggal membuat aliran filter bisa dibaca langsung dari diagram.
+
+### 2.4 Measure DAX
+
+Sepuluh measure, semuanya di tabel `_Measures`, dikelompokkan per halaman lewat display folder.
+
+**Yang sederhana:**
+
+```dax
+Harga Rata-rata = AVERAGE(Harga[Harga])
+Margin Rata-rata = AVERAGE(Margin[Selisih])
+```
+
+**Perubahan bulanan.** Yang perlu dijaga: membandingkan bulan setengah jalan dengan bulan penuh akan menyesatkan. Jadi measure selalu memakai rata-rata bulanan dari bulan terakhir dalam konteks:
+
+```dax
+Perubahan MoM % =
+VAR TglAkhir = MAX(Kalender[Tanggal])
+VAR Mth  = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(TglAkhir, -1) + 1)
+VAR Prev = CALCULATE(AVERAGE(Harga[Harga]), ALL(Kalender), Kalender[Bulan] = EOMONTH(MAX(Kalender[Tanggal]), -2) + 1)
+RETURN IF(ISBLANK(Mth) || ISBLANK(Prev), BLANK(), DIVIDE(Mth - Prev, Prev))
+```
+
+Tiga hal yang disengaja:
+- `EOMONTH(tgl, -1) + 1` menghasilkan tanggal 1 bulan tersebut, tanpa merakit tanggal dari tahun dan bulan.
+- `ALL(Kalender)` melepas filter tanggal, supaya bulan sebelumnya tetap terbaca meski slicer menyaring bulan ini.
+- `IF(ISBLANK(...))` mengembalikan kosong bila salah satu bulan tidak punya data. Tanpa ini, bulan yang hilang akan tampak sebagai turun 100%. Karena itu YoY 2018 kosong: tidak ada 2017 untuk dibandingkan.
+
+Catatan kecil: nama variabel `TglAkhir` dipakai karena `LastDate` ditolak DAX, bentrok dengan fungsi bawaan `LASTDATE`.
+
+**Disparitas antar provinsi**, dengan penjaga:
+
+```dax
+Disparitas Provinsi =
+VAR Provs = CALCULATETABLE(
+    ADDCOLUMNS(VALUES(Wilayah[Nama]), "@avg", CALCULATE(AVERAGE(Harga[Harga]))),
+    Wilayah[Level] = "Provinsi")
+RETURN IF(HASONEVALUE(Komoditas[KomoditasID]) && HASONEVALUE(Tier[TierID]),
+    MAXX(Provs, [@avg]) - MINX(Provs, [@avg]))
+```
+
+`HASONEVALUE` adalah intinya. Selisih termahal-termurah hanya bermakna untuk satu komoditas pada satu tingkat pasar. Tanpa penjaga ini, rata-rata akan mencampur harga beras dengan harga daging sapi, dan harga eceran dengan harga produsen, lalu memunculkan angka yang kelihatan meyakinkan tapi tidak berarti apa pun. Measure memilih kosong daripada menyesatkan. Itu sebabnya slicer komoditas wajib single-select.
+
+`Wilayah[Level] = "Provinsi"` membuang baris nasional, yang kalau ikut akan hampir selalu menempati salah satu ujung ekstrem.
+
+**Hari Terbalik %:**
+
+```dax
+Hari Terbalik % = DIVIDE(COUNTROWS(FILTER(Margin, Margin[Terbalik])), COUNTROWS(Margin))
+```
+
+Namanya "hari", tapi yang dihitung sebenarnya **baris** (kombinasi wilayah-hari), bukan hari kalender. Kalau ditanya saat wawancara, jawab apa adanya: nama itu dipilih agar mudah dibaca pengguna, dan penjelasan teknisnya ada di dokumentasi.
+
+> **Wawancara: kenapa measure memakai `BLANK()`, bukan 0?**
+> Nol adalah pernyataan: harganya nol, atau perubahannya nol. Kosong berarti "tidak diketahui". Mencampur keduanya memasukkan data palsu ke grafik. Power BI juga melewati kosong saat menggambar garis, sedangkan nol membuat garis terjun ke dasar.
+
+> **Wawancara: kenapa measure, bukan kolom kalkulasi?**
+> Kolom kalkulasi dihitung sekali saat refresh dan menempel di baris, jadi tidak mengikuti filter. Measure dihitung dalam konteks filter, jadi angkanya berubah mengikuti slicer. Untuk rata-rata dan perubahan, konteks filter itulah intinya.
+
+### 2.5 Membuktikan angkanya
+
+Dashboard yang angkanya salah lebih berbahaya daripada tidak ada dashboard. Karena itu tiap angka kunci dibuktikan terhadap DuckDB, mesin query yang sama sekali berbeda:
+
+```
+node scripts/mcp.mjs --capture scripts/dax_checks.json checks/dax_results.csv
+python scripts/check.py
+```
+
+Perintah pertama menjalankan 10 query DAX pada model yang hidup dan menyimpan hasilnya. Perintah kedua menghitung ulang angka yang sama dengan SQL di atas Parquet aslinya, lalu membandingkan. Toleransinya: jumlah baris harus persis, rata-rata 1 rupiah, pecahan 1e-6.
+
+Hasil terakhir: **10/10 cocok**. Misalnya harga Cabai Rawit Merah nasional tingkat Pasar Tradisional tahun 2025: DAX dan DuckDB sama-sama Rp65.790,23.
+
+Pengecekan ini juga diuji negatif: satu query sengaja dibuat salah, dan `check.py` benar-benar gagal (exit 1). Pengecekan yang tidak pernah bisa gagal tidak membuktikan apa pun.
+
+> **Wawancara: bagaimana kamu tahu measure-nya benar?**
+> Saya menghitung ulang angka yang sama dengan mesin lain, DuckDB di atas file sumbernya, lalu membandingkan otomatis dengan toleransi eksplisit. Saya juga menguji pengecekannya sendiri dengan merusak satu query, untuk memastikan ia memang bisa gagal.
+
+### 2.6 Yang ditulis lewat MCP
+
+Model ini dibangun lewat Power BI Modeling MCP, bukan klik di Desktop: tabel, kolom, relasi, dan measure dibuat melalui perintah, lalu TMDL diekspor ke disk. Halaman dan visual tetap dikerjakan dengan tangan, karena MCP tidak bisa menyentuh report.
+
+Satu jebakan yang ditemukan: dengan fitur "Detect and reload external PBIP changes" aktif, menekan Ctrl+S setelah MCP mengubah model akan **menimpa model dengan isi disk** dan menghapus tabel yang baru dibuat. Arah sinkron yang benar adalah MCP menulis TMDL ke disk, lalu Desktop memuat ulang.
+
+> **Wawancara: kenapa PBIP, bukan PBIX?**
+> PBIX itu berkas biner: tidak bisa di-diff, tidak bisa di-review. PBIP menyimpan model sebagai TMDL dan halaman sebagai JSON, keduanya teks, jadi perubahan satu measure terlihat sebagai satu baris diff di git dan bisa ditinjau seperti kode biasa.
+

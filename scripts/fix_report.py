@@ -52,6 +52,7 @@ def fix(path):
         vco = v.setdefault("visualContainerObjects", {})
         if not vco.get("title"):
             vco["title"] = lit("Harga rata-rata per bulan")
+            vco["title"][0]["properties"]["show"] = {"expr": {"Literal": {"Value": "true"}}}
             changed.append("matrix title")
 
     if changed:
